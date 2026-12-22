@@ -1,0 +1,39 @@
+
+== packages
+  ok    osctrl 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl 0.7.2-1
+  ok    osctrl-tls 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-tls 0.7.2-1
+  ok    osctrl-api 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-api 0.7.2-1
+  ok    osctrl-cli 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-cli 0.7.2-1
+  ok    osctrl-frontend 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-frontend 0.7.2-1
+  ok    [osctrl] is Server = https://packages.osctrl.net/arch/$arch
+  pacman warned: warning: directory permissions differ on /opt/osctrl/config/ 
+  /opt/osctrl/config is 750 root:osctrl
+
+== services
+  ok    osctrl.target active
+  ok    osctrl-tls active
+  ok    osctrl-api active
+  ok    osctrl-web active
+  ok    osctrl-osqueryd active
+
+== certificate
+  ok    served on 8443: the same as before the move (85:B2:EE:9A:F9:8A:D1:13)
+  ok    environment local hands out the served certificate
+  ok    osqueryd's flags trust that certificate (/opt/osctrl/config/osctrl.crt)
+
+== node
+  ok    the same node(s), same id, uuid, node key and enrollment time: 1|50BA7361-3CB8-A869-97B6-1831BF2B3DFB 
+  ok    node 50BA7361-3CB8-A869-97B6-1831BF2B3DFB checks in after the move
+  ok    users and environments as before: 1|1
+
+== API, web UI, live query
+  ok    web UI answers on https://127.0.0.1:8444
+  ok    the API logs in an admin (temporary user movecheck1797956798)
+  ok    the API lists nodes with that login
+  ok    temporary user movecheck1797956798 removed
+  ok    a live query answered after 59 s
+
+== journal since the start
+  ok    no error, failure, panic or warning lines since Tue 2026-12-22 17:24:37 CET
+
+== counted: 23 of 23 passed

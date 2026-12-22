@@ -10,6 +10,7 @@ One file per round, numbered in order: each post's link, when it was posted, and
 
 - [1. javuto asked for two issues; posted with a reply on #1294](actions-taken/1-javuto-asked-two-issues-and-a-reply.md) (2026-12-11): issues #1303 and #1304 (both fixed in v0.7.2), comments on #1301 and #1299, and the reply on #1294
 - [2. The short reply on #1294, to javuto's questions on his Arch packages](actions-taken/2-short-reply-on-1294.md) (2026-12-22)
+- [3. The answer to javuto's release ping on #1294](actions-taken/3-release-ping-answered.md) (2026-12-22): osctrl-arch archived and pointing to packages.osctrl.net/arch, the live repository tested, this lab machine moved onto it; no branch offered
 
 ## Changes offered
 

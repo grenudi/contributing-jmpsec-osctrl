@@ -1,0 +1,82 @@
+From c3b78e137c6059f4c706312db07fc978fee9d3e2 Mon Sep 17 00:00:00 2001
+From: "agent.8c2529" <idunerg+agent.8c2529@gmail.com>
+Date: Tue, 22 Dec 2026 00:52:11 +0100
+Subject: [PATCH] Document the osctrl package on one machine and moving onto it
+
+The README now says how to set up the single-machine osctrl package, how
+to move an existing install onto it without changing the certificate its
+environment hands out, and where the Arch Linux key's fingerprint is.
+
+osctrl.target keeps an environment already in the database, with its stored
+certificate (osctrl-env.service), and make-keys makes a new key and
+certificate when /opt/osctrl/config/osctrl.key is missing. Over a database
+from deploy/provision.sh, for one, the served certificate then differs from
+the stored one, which enroll scripts for other nodes carry. Copying the old
+key and certificate first keeps them the same.
+
+Tested by running the README's commands as written, in archlinux:latest
+containers with systemd, on goreleaser snapshot packages of main (the
+repository is not live yet): on one machine, the UI answered at
+https://127.0.0.1:8444, the admin user logged in and the machine's own
+osqueryd enrolled; for a move over an environment made as
+deploy/provision.sh makes it, osctrl-env skipped the existing environment
+and, with the two `install` lines run first, the certificate served on
+:8443 was the one stored in the environment. Without them the two differ.
+
+<FINGERPRINT> is a placeholder: the Arch Linux key is not published yet, and
+its fingerprint (the APT key's) has to be filled in from it.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ README.md | 24 ++++++++++++++++++++++--
+ 1 file changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/README.md b/README.md
+index 0fcf4136..3a62d685 100644
+--- a/README.md
++++ b/README.md
+@@ -265,12 +265,12 @@ sudo apt-get update
+ sudo apt-get install osctrl-tls osctrl-api osctrl-cli osctrl-frontend
+ ```
+ 
+-On Arch Linux (x86_64 and aarch64), the signed pacman repository has the latest release, so `pacman -Syu` keeps it current. Check the key fingerprint against [packages.osctrl.net/arch](https://packages.osctrl.net/arch/):
++On Arch Linux (x86_64 and aarch64), the signed pacman repository has the latest release, so `pacman -Syu` keeps it current. Its key's fingerprint is `<FINGERPRINT>`; check it against [packages.osctrl.net/arch](https://packages.osctrl.net/arch/) too, so it is confirmed from two places:
+ 
+ ```bash
+ curl -fsSL -o /tmp/osctrl.asc https://packages.osctrl.net/arch/osctrl.asc
+ sudo pacman-key --add /tmp/osctrl.asc
+-sudo pacman-key --lsign-key <fingerprint>
++sudo pacman-key --lsign-key <FINGERPRINT>
+ printf '[osctrl]\nSigLevel = Required\nServer = https://packages.osctrl.net/arch/$arch\n' | sudo tee -a /etc/pacman.conf
+ sudo pacman -Syu osctrl-tls osctrl-api osctrl-cli osctrl-frontend
+ ```
+@@ -297,6 +297,26 @@ sudo systemctl enable --now osctrl-api.service
+ 
+ Configuration files use package-manager `noreplace` semantics, so upgrades preserve operator changes. Services are stopped and disabled on package removal; the shared `osctrl` account is retained for other installed components.
+ 
++#### On one machine
++
++The `osctrl` package (DEB and Arch Linux) sets up everything on one machine: the database, keys, schema, an environment, and, when osquery is installed, this machine's own osqueryd. Installing it starts nothing; `osctrl.target` does the setup and runs it all (each step is described in [ARCHITECTURE.md](./ARCHITECTURE.md)). On Arch Linux, with the repository above:
++
++```bash
++sudo pacman -S osctrl osquery
++sudo systemctl enable --now osctrl.target
++sudo -u osctrl /opt/osctrl/bin/osctrl-cli --db --db-file /opt/osctrl/config/api.yml \
++    user add --admin --username admin --fullname admin --environment local --password '<password>'
++```
++
++The UI is then at `https://127.0.0.1:8444`. It listens on loopback only: to enroll other machines, change the listen addresses in `/opt/osctrl/config/osctrl-web.conf` and use a certificate for the real hostname.
++
++To move an existing install (from `deploy/provision.sh`, a source build or another package) onto the `osctrl` package over its database, copy its TLS key and certificate to `/opt/osctrl/config` before the first `systemctl enable --now osctrl.target`. `osctrl.target` keeps an environment that is already in the database, with the certificate stored in it, and makes a new key and certificate only when `/opt/osctrl/config/osctrl.key` is missing; without the copy, the certificate served would no longer be the one the environment hands to enrolling nodes. For an install made by `deploy/provision.sh`, they are in `/etc/nginx/certs`:
++
++```bash
++sudo install -m 0640 -o root -g osctrl /etc/nginx/certs/osctrl.key /opt/osctrl/config/osctrl.key
++sudo install -m 0644 /etc/nginx/certs/osctrl.crt /opt/osctrl/config/osctrl.crt
++```
++
+ ## Slack
+ 
+ Find us in the #osctrl channel in the official osquery Slack community ([Request an auto-invite!](https://join.slack.com/t/osquery/shared_invite/zt-1wipcuc04-DBXmo51zYJKBu3_EP3xZPA))
+-- 
+2.56.1
+

@@ -1,0 +1,37 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+error: command failed to execute correctly
+  ok  Arch Linux amd64, osquery 5.23.1-2
+warning: directory permissions differ on /opt/osctrl/config/
+filesystem: 750  package: 755
+warning: directory permissions differ on /opt/osctrl/config/
+filesystem: 750  package: 755
+warning: directory permissions differ on /opt/osctrl/config/
+filesystem: 750  package: 755
+warning: directory permissions differ on /opt/osctrl/config/
+filesystem: 750  package: 755
+  ok  previous release 0.7.2-1 installed, nothing started
+Created symlink '/etc/systemd/system/multi-user.target.wants/osctrl.target' → '/usr/lib/systemd/system/osctrl.target'.
+  ok  osctrl.target: database, keys, schema, environment, enrollment and services active
+  ok  previous release running under osctrl.target, admin user made
+warning: osctrl-api-0.7.2-1 is up to date -- reinstalling
+warning: osctrl-cli-0.7.2-1 is up to date -- reinstalling
+warning: osctrl-frontend-0.7.2-1 is up to date -- reinstalling
+warning: osctrl-mcp-0.7.2-1 is up to date -- reinstalling
+warning: osctrl-tls-0.7.2-1 is up to date -- reinstalling
+warning: osctrl-0.7.2-1 is up to date -- reinstalling
+  ok  installed 0.7.2-1, nothing started
+  ok  upgrade kept the data
+  ok  osctrl.target: database, keys, schema, environment, enrollment and services active
+  ok  osqueryd enrolled as 50BA7361-3CB8-A869-97B6-1831BF2B3DFB
+  ok  on-demand query answered
+Removed '/etc/systemd/system/multi-user.target.wants/osctrl.target'.
+  ok  off: services and osqueryd stopped, enrollment files gone, postgresql running
+Created symlink '/etc/systemd/system/multi-user.target.wants/osctrl.target' → '/usr/lib/systemd/system/osctrl.target'.
+  ok  osctrl.target: database, keys, schema, environment, enrollment and services active
+  ok  on again: environment and admin kept
+  ok  purged: nothing running, no units, no keys
+PASS
+rc=0

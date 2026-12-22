@@ -1,0 +1,84 @@
+From 25aa7cfbee002304eaca27f775a0756e8f3836b0 Mon Sep 17 00:00:00 2001
+From: "agent.8c2529" <idunerg+agent.8c2529@gmail.com>
+Date: Tue, 22 Dec 2026 00:50:41 +0100
+Subject: [PATCH] Ship /opt/osctrl/config as 0750 in the Arch Linux packages
+
+pre-install.sh makes /opt/osctrl/config 0750, while the Arch Linux
+packages listed it as 0755, so pacman warned "directory permissions differ
+on /opt/osctrl/config/" once per package that ships the folder (osctrl-tls,
+osctrl-api, osctrl-frontend and osctrl) on every install and upgrade.
+pacman compares only a folder's mode; its ownership check is disabled
+(lib/libalpm/add.c). Each of the four now lists the folder as 0750 itself.
+DEB and RPM are unchanged.
+
+Tested on goreleaser snapshots of this branch and of main (v0.7.2):
+deploy/cicd/package/test/install-test.sh passes on archlinux:latest, fresh
+and over main's packages. main's packages print the warning 4 times per
+transaction; these print it on no install, reinstall or upgrade from main,
+alone or merged with arch-sysusers-tmpfiles. The DEB and RPM packages are
+the same as main's (scripts, control and file list).
+
+https://gitlab.archlinux.org/pacman/pacman/-/blob/v7.1.0/lib/libalpm/add.c#L258-L284
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .goreleaser.yml | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/.goreleaser.yml b/.goreleaser.yml
+index 27aef763..587c5e75 100644
+--- a/.goreleaser.yml
++++ b/.goreleaser.yml
+@@ -270,6 +270,13 @@ nfpms:
+       - src: osctrl-tls-{{ .Os }}-{{ .Arch }}
+         dst: /opt/osctrl/bin/osctrl-tls
+         type: symlink
++      # pacman warns on every install and upgrade when a folder on disk
++      # differs in mode from the package: ship it as pre-install.sh makes it.
++      - dst: /opt/osctrl/config
++        type: dir
++        packager: archlinux
++        file_info:
++          mode: 0750
+       - src: deploy/config/tls.yml
+         dst: /opt/osctrl/config/tls.yml.example
+         file_info:
+@@ -336,6 +343,11 @@ nfpms:
+       - src: osctrl-api-{{ .Os }}-{{ .Arch }}
+         dst: /opt/osctrl/bin/osctrl-api
+         type: symlink
++      - dst: /opt/osctrl/config
++        type: dir
++        packager: archlinux
++        file_info:
++          mode: 0750
+       - src: deploy/config/api.yml
+         dst: /opt/osctrl/config/api.yml.example
+         file_info:
+@@ -432,6 +444,11 @@ nfpms:
+       - src: frontend/dist/
+         dst: /opt/osctrl/frontend
+         type: tree
++      - dst: /opt/osctrl/config
++        type: dir
++        packager: archlinux
++        file_info:
++          mode: 0750
+       - src: deploy/nginx/frontend.conf
+         dst: /opt/osctrl/config/nginx-frontend.conf.example
+         file_info:
+@@ -530,6 +547,11 @@ nfpms:
+         dst: /opt/osctrl/setup/setup-db.sql
+         file_info:
+           mode: 0644
++      - dst: /opt/osctrl/config
++        type: dir
++        packager: archlinux
++        file_info:
++          mode: 0750
+       - src: deploy/cicd/package/setup/setup.env
+         dst: /opt/osctrl/config/setup.env
+         type: "config|noreplace"
+-- 
+2.56.1
+

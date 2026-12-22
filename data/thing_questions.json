@@ -1,0 +1,11 @@
+{"id":"q-ask","seq":5,"ask":"How do I ask you?","means":"A plain way to put the questions and an answer that can be understood without guessing.","answered_by":"words"}
+{"id":"q-may","seq":10,"ask":"Who may use or change you?","means":"Authority: who is allowed to see it, use it and change it.","answered_by":"row"}
+{"id":"q-proof","seq":11,"ask":"How do we know?","means":"Evidence: what was observed that makes its claims believable, when, and under which conditions - or that nobody has looked yet.","answered_by":"row"}
+{"id":"q-touch","seq":8,"ask":"What do you touch, and what touches you?","means":"Relations: what it uses, reads, changes and depends on, and what depends on it.","answered_by":"row"}
+{"id":"q-until","seq":9,"ask":"Are you still true, and who ends you?","means":"State and lifetime: whether it is current, alive or stale, when it began, when it should end, and who ends it.","answered_by":"words"}
+{"id":"q-what","seq":2,"ask":"What are you?","means":"Kind and shape: what sort of thing it is, and what its answers mean - their form and their units.","answered_by":"words"}
+{"id":"q-whence","seq":6,"ask":"Where did you come from?","means":"Origin: what produced it, from what, who started that, and when.","answered_by":"row"}
+{"id":"q-where","seq":3,"ask":"Where are you?","means":"Place: where it is and how to reach it.","answered_by":"row"}
+{"id":"q-which","seq":1,"ask":"Which one are you?","means":"Identity: a way to tell this thing from every other, that stays the same when it moves or is renamed.","answered_by":"words"}
+{"id":"q-whose","seq":4,"ask":"Who answers for you?","means":"The source of truth: the one place or party that holds this thing's facts and is responsible for them.","answered_by":"row"}
+{"id":"q-why","seq":7,"ask":"Why are you here?","means":"Purpose: which wish, decision or need it serves.","answered_by":"row"}

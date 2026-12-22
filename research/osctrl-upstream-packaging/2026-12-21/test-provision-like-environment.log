@@ -1,0 +1,6 @@
+  ok  osquery installed
+  ok  his packages installed
+  ok  database made and migrated (osctrl-initdb, -db, -migrate only)
+  ok  environment local added with its own certificate in /etc/nginx/certs, as provision.sh#L705-L722 does
+  ok  osctrl-env skipped: environment already there
+  NO  stored certificate differs from served (served B5:8F:EC:57:8E:89:39, stored CA:DD:E9:78:CC:7A:30)

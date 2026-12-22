@@ -1,0 +1,122 @@
+DIFFERS  deb-osctrl
+diff -r /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl/c/control /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/sysusers-tmpfiles/deb-osctrl/c/control
+6c6
+< Depends: osctrl-tls, osctrl-api, osctrl-cli, osctrl-frontend, postgresql, redis-server | valkey-server, nginx, openssl
+---
+> Depends: osctrl-tls, osctrl-api, osctrl-cli, osctrl-frontend, postgresql, redis-server | valkey-server, nginx, openssl, systemd | systemd-standalone-sysusers | systemd-sysusers
+diff -r /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl/c/postinst /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/sysusers-tmpfiles/deb-osctrl/c/postinst
+3c3
+< set -eu
+---
+> set -e
+5,10c5,12
+< # The services read these as group osctrl. nfpm's Arch Linux packages ship
+< # every file as root:root, ignoring file_info's owner and group, so set the
+< # group here; DEB and RPM already have it. Arch runs this on upgrade too.
+< for f in tls.yml tls.yml.example api.yml api.yml.example osctrl-web.conf; do
+<     if [ -e "/opt/osctrl/config/${f}" ]; then
+<         chgrp osctrl "/opt/osctrl/config/${f}"
+---
+> # What dh_installsysusers and dh_installtmpfiles write into a postinst (nfpm
+> # runs no debhelper): make the osctrl account from this package's sysusers.d
+> # file, then the config folder and the configs' group from its tmpfiles.d
+> # file. Both files are named after the package.
+> if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ]; then
+>     systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} "${DPKG_MAINTSCRIPT_PACKAGE}.conf"
+>     if [ -x "$(command -v systemd-tmpfiles)" ]; then
+>         systemd-tmpfiles ${DPKG_ROOT:+--root="$DPKG_ROOT"} --create "${DPKG_MAINTSCRIPT_PACKAGE}.conf" || true
+12c14
+< done
+---
+> fi
+Only in /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl/c: preinst
+25a26,29
+> drwxr-xr-x root root ./usr/lib/sysusers.d/
+> -rw-r--r-- root root ./usr/lib/sysusers.d/osctrl.conf
+> drwxr-xr-x root root ./usr/lib/tmpfiles.d/
+> -rw-r--r-- root root ./usr/lib/tmpfiles.d/osctrl.conf
+DIFFERS  deb-osctrl-api
+diff -r /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl-api/c/control /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/sysusers-tmpfiles/deb-osctrl-api/c/control
+5a6
+> Depends: systemd | systemd-standalone-sysusers | systemd-sysusers
+diff -r /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl-api/c/postinst /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/sysusers-tmpfiles/deb-osctrl-api/c/postinst
+3c3
+< set -eu
+---
+> set -e
+5,10c5,12
+< # The services read these as group osctrl. nfpm's Arch Linux packages ship
+< # every file as root:root, ignoring file_info's owner and group, so set the
+< # group here; DEB and RPM already have it. Arch runs this on upgrade too.
+< for f in tls.yml tls.yml.example api.yml api.yml.example osctrl-web.conf; do
+<     if [ -e "/opt/osctrl/config/${f}" ]; then
+<         chgrp osctrl "/opt/osctrl/config/${f}"
+---
+> # What dh_installsysusers and dh_installtmpfiles write into a postinst (nfpm
+> # runs no debhelper): make the osctrl account from this package's sysusers.d
+> # file, then the config folder and the configs' group from its tmpfiles.d
+> # file. Both files are named after the package.
+> if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ]; then
+>     systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} "${DPKG_MAINTSCRIPT_PACKAGE}.conf"
+>     if [ -x "$(command -v systemd-tmpfiles)" ]; then
+>         systemd-tmpfiles ${DPKG_ROOT:+--root="$DPKG_ROOT"} --create "${DPKG_MAINTSCRIPT_PACKAGE}.conf" || true
+12c14
+< done
+---
+> fi
+Only in /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl-api/c: preinst
+27a28,31
+> drwxr-xr-x root root ./usr/lib/sysusers.d/
+> -rw-r--r-- root root ./usr/lib/sysusers.d/osctrl-api.conf
+> drwxr-xr-x root root ./usr/lib/tmpfiles.d/
+> -rw-r--r-- root root ./usr/lib/tmpfiles.d/osctrl-api.conf
+same     deb-osctrl-cli (control, scripts: control , files)
+same     deb-osctrl-frontend (control, scripts: control , files)
+same     deb-osctrl-mcp (control, scripts: control , files)
+DIFFERS  deb-osctrl-tls
+diff -r /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl-tls/c/control /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/sysusers-tmpfiles/deb-osctrl-tls/c/control
+5a6
+> Depends: systemd | systemd-standalone-sysusers | systemd-sysusers
+diff -r /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl-tls/c/postinst /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/sysusers-tmpfiles/deb-osctrl-tls/c/postinst
+3c3
+< set -eu
+---
+> set -e
+5,10c5,12
+< # The services read these as group osctrl. nfpm's Arch Linux packages ship
+< # every file as root:root, ignoring file_info's owner and group, so set the
+< # group here; DEB and RPM already have it. Arch runs this on upgrade too.
+< for f in tls.yml tls.yml.example api.yml api.yml.example osctrl-web.conf; do
+<     if [ -e "/opt/osctrl/config/${f}" ]; then
+<         chgrp osctrl "/opt/osctrl/config/${f}"
+---
+> # What dh_installsysusers and dh_installtmpfiles write into a postinst (nfpm
+> # runs no debhelper): make the osctrl account from this package's sysusers.d
+> # file, then the config folder and the configs' group from its tmpfiles.d
+> # file. Both files are named after the package.
+> if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ]; then
+>     systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} "${DPKG_MAINTSCRIPT_PACKAGE}.conf"
+>     if [ -x "$(command -v systemd-tmpfiles)" ]; then
+>         systemd-tmpfiles ${DPKG_ROOT:+--root="$DPKG_ROOT"} --create "${DPKG_MAINTSCRIPT_PACKAGE}.conf" || true
+12c14
+< done
+---
+> fi
+Only in /tmp/claude-1000/s/607395163795/scratchpad/branches/x-sysusers-tmpfiles/main/deb-osctrl-tls/c: preinst
+13a14,17
+> drwxr-xr-x root root ./usr/lib/sysusers.d/
+> -rw-r--r-- root root ./usr/lib/sysusers.d/osctrl-tls.conf
+> drwxr-xr-x root root ./usr/lib/tmpfiles.d/
+> -rw-r--r-- root root ./usr/lib/tmpfiles.d/osctrl-tls.conf
+DIFFERS  rpm-osctrl-api
+19a20,21
+> -rw-r--r-- root/root /usr/lib/sysusers.d/osctrl-api.conf
+> -rw-r--r-- root/root /usr/lib/tmpfiles.d/osctrl-api.conf
+same     rpm-osctrl-cli (scripts: 0, files)
+same     rpm-osctrl-frontend (scripts: 0, files)
+same     rpm-osctrl-mcp (scripts: 0, files)
+DIFFERS  rpm-osctrl-tls
+5a6,7
+> -rw-r--r-- root/root /usr/lib/sysusers.d/osctrl-tls.conf
+> -rw-r--r-- root/root /usr/lib/tmpfiles.d/osctrl-tls.conf
+DEB+RPM packages: 6 same as main, 5 differ

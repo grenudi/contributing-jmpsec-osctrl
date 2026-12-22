@@ -1,0 +1,17 @@
+
+  ok  Debian GNU/Linux 13 (trixie) amd64, osquery 5.24.1-1.linux
+/var/cache/debconf/tmp.ci/postgresql.config.7liIQx: 12: pg_lsclusters: not found
+  ok  installed 0.7.2~SNAPSHOT-e72ab870, nothing started
+Created symlink '/etc/systemd/system/multi-user.target.wants/osctrl.target' → '/usr/lib/systemd/system/osctrl.target'.
+  ok  osctrl.target: database, keys, schema, environment, enrollment and services active
+  ok  admin user
+  ok  osqueryd enrolled as 50BA7361-3CB8-A869-97B6-1831BF2B3DFB
+  ok  on-demand query answered
+Removed '/etc/systemd/system/multi-user.target.wants/osctrl.target'.
+  ok  off: services and osqueryd stopped, enrollment files gone, postgresql running
+Created symlink '/etc/systemd/system/multi-user.target.wants/osctrl.target' → '/usr/lib/systemd/system/osctrl.target'.
+  ok  osctrl.target: database, keys, schema, environment, enrollment and services active
+  ok  on again: environment and admin kept
+  ok  purged: nothing running, no units, no keys
+PASS
+rc=0

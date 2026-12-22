@@ -1,0 +1,6 @@
+
+  ok  AlmaLinux 9.9 (Chartreuse Bobcat) amd64, osquery none
+  ok  installed 0.7.2~SNAPSHOT_e72ab870-1, nothing started
+  ok  removed: no units
+PASS
+rc=0

@@ -1,0 +1,7 @@
+  ok  osquery 5.23.1-2 installed
+  ok  osctrl 0.7.2-1 installed from main's snapshot packages
+  ok  README: systemctl enable --now osctrl.target
+  ok  README: the UI answers at https://127.0.0.1:8444
+  ok  README: the admin user command
+  ok  logged in through the UI's /api/ as admin
+  ok  this machine's osqueryd enrolled after 0 s, osctrl-tls refused it 0 time(s) first

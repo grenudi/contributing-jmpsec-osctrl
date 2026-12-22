@@ -1,0 +1,300 @@
+From f6f59b07dd7c398c6d3a7be2f5e8c9fb3f3b6d3f Mon Sep 17 00:00:00 2001
+From: "agent.8c2529" <idunerg+agent.8c2529@gmail.com>
+Date: Tue, 22 Dec 2026 01:37:04 +0100
+Subject: [PATCH] Declare the osctrl account and config folder with sysusers.d
+ and tmpfiles.d
+
+osctrl-tls, osctrl-api and osctrl now ship /usr/lib/sysusers.d/<package>.conf
+for the osctrl account and /usr/lib/tmpfiles.d/<package>.conf for
+/opt/osctrl/config and the group of their configs, in all three formats,
+and each family applies them its own way:
+
+- Arch Linux: no install scripts. systemd's pacman hooks
+  20-systemd-sysusers.hook and 21-systemd-tmpfiles.hook apply them after
+  every transaction that installs or upgrades such a file, in file-name
+  order (alpm-hooks(5)), so the account exists before the files get its
+  group; 30-systemd-daemon-reload-system.hook reloads systemd.
+- DEB: no preinst. postinst-deb.sh runs `systemd-sysusers` and
+  `systemd-tmpfiles --create` on the package's own files, as debhelper's
+  dh_installsysusers and dh_installtmpfiles write it (nfpm runs no
+  debhelper), and the packages depend on
+  `systemd | systemd-standalone-sysusers | systemd-sysusers`, as
+  dh_installsysusers adds.
+- RPM: pre-install.sh and post-install.sh stay. rpm 4.19+ creates users
+  itself, but from user() provides that rpmbuild generates from the
+  sysusers.d file, which nfpm does not; EL8 and EL9 have an older rpm.
+  Fedora's own recipe for that case, %sysusers_create_compat, is a
+  getent/groupadd/useradd script in %pre, which pre-install.sh already is.
+
+pacman lets only one package own a path, so each package's files have its
+own name; the same `d` line in several tmpfiles.d files is fine. An
+existing account is kept: systemd-sysusers creates only what is missing.
+
+Tested on goreleaser snapshots of this branch and of main (v0.7.2):
+- deploy/cicd/package/test/install-test.sh passes on archlinux:latest
+  (fresh, over main's packages), debian:stable (fresh; over main's
+  packages with osctrl.target running, then upgraded, restarted, data
+  kept; over the v0.7.1 release), debian:12, fedora:latest (fresh, over
+  v0.7.1) and almalinux:9.
+- Upgrading from the v0.7.1 release packages with osctrl-tls and
+  osctrl-api running, on Debian 13, Fedora 45 and AlmaLinux 9, kept the
+  account and group (same uid and gid), /opt/osctrl/config (root:osctrl
+  0750), the configs (root:osctrl 0640) and the running services (same
+  MainPIDs); both restarted on the new binaries, and removal left no units
+  and kept the account.
+- On a fresh DEB install the configs unpack before the account exists
+  (dpkg then uses the archive's numeric group); postinst's
+  systemd-tmpfiles call gives them group osctrl, which install-test.sh
+  checks.
+- The RPM packages differ from main's only by the two files; the DEB
+  ones by the postinst, the missing preinst and the dependency.
+
+https://man.archlinux.org/man/alpm-hooks.5
+https://salsa.debian.org/debian/debhelper/-/blob/96da787f56fc851de580e219ee43cbe809574401/autoscripts/postinst-sysusers
+https://salsa.debian.org/debian/debhelper/-/blob/96da787f56fc851de580e219ee43cbe809574401/autoscripts/postinst-init-tmpfiles
+https://rpm.org/docs/4.20.x/manual/users_and_groups.html
+https://docs.fedoraproject.org/en-US/packaging-guidelines/UsersAndGroups/
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .goreleaser.yml                               | 58 ++++++++++++++-----
+ ARCHITECTURE.md                               |  4 +-
+ deploy/cicd/package/postinst-deb.sh           | 18 ++++++
+ .../cicd/package/systemd/osctrl-api.tmpfiles  |  5 ++
+ .../cicd/package/systemd/osctrl-tls.tmpfiles  |  5 ++
+ deploy/cicd/package/systemd/osctrl.sysusers   |  3 +
+ deploy/cicd/package/systemd/osctrl.tmpfiles   |  4 ++
+ 7 files changed, 80 insertions(+), 17 deletions(-)
+ create mode 100755 deploy/cicd/package/postinst-deb.sh
+ create mode 100644 deploy/cicd/package/systemd/osctrl-api.tmpfiles
+ create mode 100644 deploy/cicd/package/systemd/osctrl-tls.tmpfiles
+ create mode 100644 deploy/cicd/package/systemd/osctrl.sysusers
+ create mode 100644 deploy/cicd/package/systemd/osctrl.tmpfiles
+
+diff --git a/.goreleaser.yml b/.goreleaser.yml
+index 27aef763..82701163 100644
+--- a/.goreleaser.yml
++++ b/.goreleaser.yml
+@@ -245,14 +245,27 @@ nfpms:
+     suggests:
+       - osquery
+     overrides:
++      # The osctrl account and the config folder are declared in sysusers.d
++      # and tmpfiles.d files (deploy/cicd/package/systemd/), applied the way
++      # each family does it: on Arch Linux by systemd's pacman hooks; on DEB
++      # by postinst, as dh_installsysusers and dh_installtmpfiles write it;
++      # on RPM still by pre-install.sh, as Fedora's %sysusers_create_compat
++      # does, since only rpmbuild makes the user() provides rpm 4.19+ reads.
+       deb:
++        dependencies: &deb_sysusers
++          - systemd | systemd-standalone-sysusers | systemd-sysusers
+         recommends:
+           - postgresql
+           - redis-server | valkey-server
++        scripts: &deb_scripts
++          postinstall: deploy/cicd/package/postinst-deb.sh
+       rpm:
+         recommends:
+           - postgresql-server
+           - (redis or valkey)
++        scripts: &rpm_scripts
++          preinstall: deploy/cicd/package/pre-install.sh
++          postinstall: deploy/cicd/package/post-install.sh
+       archlinux:
+         recommends:
+           - postgresql
+@@ -287,9 +300,15 @@ nfpms:
+         dst: /usr/lib/systemd/system/osctrl-tls.service
+         file_info:
+           mode: 0644
++      - src: deploy/cicd/package/systemd/osctrl.sysusers
++        dst: /usr/lib/sysusers.d/osctrl-tls.conf
++        file_info:
++          mode: 0644
++      - src: deploy/cicd/package/systemd/osctrl-tls.tmpfiles
++        dst: /usr/lib/tmpfiles.d/osctrl-tls.conf
++        file_info:
++          mode: 0644
+     scripts:
+-      preinstall: deploy/cicd/package/pre-install.sh
+-      postinstall: deploy/cicd/package/post-install.sh
+       preremove: deploy/cicd/package/pre-remove-tls.sh
+       postremove: deploy/cicd/package/post-remove.sh
+     # Signed with the key in RPM_GPG_KEY_FILE when it is set (release.yml);
+@@ -297,9 +316,6 @@ nfpms:
+     rpm: &rpm_signature
+       signature:
+         key_file: '{{ index .Env "RPM_GPG_KEY_FILE" }}'
+-    archlinux:
+-      scripts:
+-        postupgrade: deploy/cicd/package/post-install.sh
+ 
+   - id: osctrl-api
+     ids:
+@@ -312,13 +328,16 @@ nfpms:
+       - osquery
+     overrides:
+       deb:
++        dependencies: *deb_sysusers
+         recommends:
+           - postgresql
+           - redis-server | valkey-server
++        scripts: *deb_scripts
+       rpm:
+         recommends:
+           - postgresql-server
+           - (redis or valkey)
++        scripts: *rpm_scripts
+       archlinux:
+         recommends:
+           - postgresql
+@@ -358,15 +377,18 @@ nfpms:
+       - src: deploy/osquery/data/
+         dst: /opt/osctrl/data
+         type: tree
++      - src: deploy/cicd/package/systemd/osctrl.sysusers
++        dst: /usr/lib/sysusers.d/osctrl-api.conf
++        file_info:
++          mode: 0644
++      - src: deploy/cicd/package/systemd/osctrl-api.tmpfiles
++        dst: /usr/lib/tmpfiles.d/osctrl-api.conf
++        file_info:
++          mode: 0644
+     scripts:
+-      preinstall: deploy/cicd/package/pre-install.sh
+-      postinstall: deploy/cicd/package/post-install.sh
+       preremove: deploy/cicd/package/pre-remove-api.sh
+       postremove: deploy/cicd/package/post-remove.sh
+     rpm: *rpm_signature
+-    archlinux:
+-      scripts:
+-        postupgrade: deploy/cicd/package/post-install.sh
+ 
+   - id: osctrl-cli
+     ids:
+@@ -464,9 +486,12 @@ nfpms:
+       - redis-server | valkey-server
+       - nginx
+       - openssl
++      - systemd | systemd-standalone-sysusers | systemd-sysusers
+     suggests:
+       - osquery
+     overrides:
++      deb:
++        scripts: *deb_scripts
+       archlinux:
+         dependencies:
+           - osctrl-tls
+@@ -542,14 +567,17 @@ nfpms:
+           mode: 0640
+           owner: root
+           group: osctrl
++      - src: deploy/cicd/package/systemd/osctrl.sysusers
++        dst: /usr/lib/sysusers.d/osctrl.conf
++        file_info:
++          mode: 0644
++      - src: deploy/cicd/package/systemd/osctrl.tmpfiles
++        dst: /usr/lib/tmpfiles.d/osctrl.conf
++        file_info:
++          mode: 0644
+     scripts:
+-      preinstall: deploy/cicd/package/pre-install.sh
+-      postinstall: deploy/cicd/package/post-install.sh
+       preremove: deploy/cicd/package/pre-remove-osctrl.sh
+       postremove: deploy/cicd/package/post-remove-osctrl.sh
+-    archlinux:
+-      scripts:
+-        postupgrade: deploy/cicd/package/post-install.sh
+ 
+ release:
+   draft: false
+diff --git a/ARCHITECTURE.md b/ARCHITECTURE.md
+index bff5ecb0..455c7502 100644
+--- a/ARCHITECTURE.md
++++ b/ARCHITECTURE.md
+@@ -603,7 +603,7 @@ Redis-only state such as activity rollups, query-dispatch hints, and alert coold
+   - TLS/API packages only recommend PostgreSQL and Redis/Valkey, since many deployments use remote ones, and suggest osquery.
+   - Live configuration and `.yml.example` files install under `/opt/osctrl/config` with mode `0640` and `config|noreplace` upgrade semantics.
+   - TLS/API systemd units are rendered from `deploy/config/systemd.service` and installed under `/usr/lib/systemd/system`.
+-  - Package hooks create the shared unprivileged `osctrl` account, reload systemd, and stop/disable the relevant service on removal without deleting the shared account.
++  - The shared unprivileged `osctrl` account and `/opt/osctrl/config` are declared in `/usr/lib/sysusers.d/` and `/usr/lib/tmpfiles.d/` files ([`deploy/cicd/package/systemd/`](./deploy/cicd/package/systemd/)), applied per family: by systemd's pacman hooks on Arch Linux; by `postinst-deb.sh` on DEB, which runs `systemd-sysusers` and `systemd-tmpfiles --create` as `dh_installsysusers` and `dh_installtmpfiles` would; by `pre-install.sh` on RPM, as Fedora's `%sysusers_create_compat` does, since rpm 4.19+ creates users only from the `user()` provides rpmbuild generates. Package hooks reload systemd, and stop/disable the relevant service on removal without deleting the shared account.
+ - Packages do not start services automatically because the samples need deployment-specific settings and an API JWT secret. Configure them first, then use `systemctl enable --now osctrl-tls.service` and `systemctl enable --now osctrl-api.service`.
+ - The sample configs default to a local setup: PostgreSQL over its Unix socket (`/run/postgresql`) as role `osctrl` with peer authentication, Redis on 127.0.0.1, `osctrl-tls` on port 9000, `osctrl-api` on port 9002, and only 127.0.0.1 as a trusted proxy.
+ - The `osctrl` package (DEB and Arch Linux) depends on all of the above, PostgreSQL, Redis or Valkey, nginx and OpenSSL, and suggests osquery. It adds `osctrl.target`, which still starts nothing until an admin runs `systemctl enable --now osctrl.target`. Each step is its own unit under `deploy/cicd/package/setup/`, adapted from the Arch package's design:
+@@ -615,7 +615,7 @@ Redis-only state such as activity rollups, query-dispatch hints, and alert coold
+   - `osctrl-enroll` and `osctrl-osqueryd`, only when `/usr/bin/osqueryd` exists: enroll this machine with its own osqueryd, flags in `/run/osctrl-enroll`, leaving `/etc/osquery` and `osqueryd.service` alone.
+   - Drop-ins make `osctrl-tls` and `osctrl-api` part of the target. `systemctl disable --now osctrl.target` stops all of it and keeps the data. The admin user is then `sudo -u osctrl /opt/osctrl/bin/osctrl-cli --db --db-file /opt/osctrl/config/api.yml user add --admin ...`.
+   - Removing the package stops the target and its units; purging it also deletes the generated certificate and key. The database is kept.
+-- Arch Linux packages are built from the same nfpm entries (`archlinux` format), with the same layout, scripts and `osctrl.target`. `osctrl-initdb` creates the PostgreSQL cluster there, since Arch's package makes none, and is skipped elsewhere. nfpm's Arch writer ignores file owners, so `post-install.sh` (also Arch's `post_upgrade`) sets group `osctrl` on the configs, and the pre-remove scripts also act on pacman's argument, the old version.
++- Arch Linux packages are built from the same nfpm entries (`archlinux` format), with the same layout and `osctrl.target`. `osctrl-initdb` creates the PostgreSQL cluster there, since Arch's package makes none, and is skipped elsewhere. Arch runs no install scripts: systemd's pacman hooks apply the sysusers.d and tmpfiles.d files after the transaction, the account first, on install and on every upgrade. nfpm's Arch writer ignores file owners, which is why the group is set there. The pre-remove scripts also act on pacman's argument, the old version.
+ - [`.github/workflows/packages.yml`](./.github/workflows/packages.yml) tests the DEB, Arch Linux and RPM packages on pull requests that touch packaging, and gates `release.yml` before anything is published. It runs [`deploy/cicd/package/test/install-test.sh`](./deploy/cicd/package/test/install-test.sh) in systemd containers of Debian 12 and 13 and Ubuntu 22.04 and 24.04, on amd64 and arm64, of Arch Linux on amd64, and of AlmaLinux 8 (amd64) and 9 (amd64 and arm64): install, `osctrl.target`, local osqueryd enrollment, an on-demand query, off and on again, purge. RPM has no `osctrl` package, so there it checks install and removal only. Two jobs install over the latest published release first.
+ - After a release, the `apt` job of `release.yml` adds its DEB packages to the APT repository at `packages.osctrl.net` with [`deploy/cicd/apt/publish.sh`](./deploy/cicd/apt/publish.sh): the signed index (one `stable` suite, `main`, amd64 and arm64) goes to `web/` of the GitHub Pages repository `jmpsec/packages.osctrl.net`, and lists each package as `pool/<tag>/<file>`. Cloudflare redirects that to the release asset on GitHub. Every version stays installable. The job then installs from the live URL. Setup and key rotation: [`deploy/cicd/apt/README.md`](./deploy/cicd/apt/README.md).
+ - The `pacman` job of `release.yml` rebuilds the pacman repository `[osctrl]` at `packages.osctrl.net/arch/$arch` with [`deploy/cicd/pacman/publish.sh`](./deploy/cicd/pacman/publish.sh), for the latest release only: the signed database and package signatures go to `web/arch/` of the same Pages repository, and Cloudflare redirects the packages to the latest release's assets. Setup: [`deploy/cicd/pacman/README.md`](./deploy/cicd/pacman/README.md).
+diff --git a/deploy/cicd/package/postinst-deb.sh b/deploy/cicd/package/postinst-deb.sh
+new file mode 100755
+index 00000000..5cf41be2
+--- /dev/null
++++ b/deploy/cicd/package/postinst-deb.sh
+@@ -0,0 +1,18 @@
++#!/bin/sh
++
++set -e
++
++# What dh_installsysusers and dh_installtmpfiles write into a postinst (nfpm
++# runs no debhelper): make the osctrl account from this package's sysusers.d
++# file, then the config folder and the configs' group from its tmpfiles.d
++# file. Both files are named after the package.
++if [ "$1" = "configure" ] || [ "$1" = "abort-upgrade" ] || [ "$1" = "abort-deconfigure" ] || [ "$1" = "abort-remove" ]; then
++    systemd-sysusers ${DPKG_ROOT:+--root="$DPKG_ROOT"} "${DPKG_MAINTSCRIPT_PACKAGE}.conf"
++    if [ -x "$(command -v systemd-tmpfiles)" ]; then
++        systemd-tmpfiles ${DPKG_ROOT:+--root="$DPKG_ROOT"} --create "${DPKG_MAINTSCRIPT_PACKAGE}.conf" || true
++    fi
++fi
++
++if command -v systemctl >/dev/null 2>&1 && [ -d /run/systemd/system ]; then
++    systemctl daemon-reload
++fi
+diff --git a/deploy/cicd/package/systemd/osctrl-api.tmpfiles b/deploy/cicd/package/systemd/osctrl-api.tmpfiles
+new file mode 100644
+index 00000000..d64c0b27
+--- /dev/null
++++ b/deploy/cicd/package/systemd/osctrl-api.tmpfiles
+@@ -0,0 +1,5 @@
++# osctrl-api reads its config as group osctrl. DEB and RPM also ship the
++# group; nfpm's Arch Linux packages ship every file as root:root.
++d /opt/osctrl/config 0750 root osctrl -
++z /opt/osctrl/config/api.yml 0640 root osctrl -
++z /opt/osctrl/config/api.yml.example 0640 root osctrl -
+diff --git a/deploy/cicd/package/systemd/osctrl-tls.tmpfiles b/deploy/cicd/package/systemd/osctrl-tls.tmpfiles
+new file mode 100644
+index 00000000..ecb0ebe1
+--- /dev/null
++++ b/deploy/cicd/package/systemd/osctrl-tls.tmpfiles
+@@ -0,0 +1,5 @@
++# osctrl-tls reads its config as group osctrl. DEB and RPM also ship the
++# group; nfpm's Arch Linux packages ship every file as root:root.
++d /opt/osctrl/config 0750 root osctrl -
++z /opt/osctrl/config/tls.yml 0640 root osctrl -
++z /opt/osctrl/config/tls.yml.example 0640 root osctrl -
+diff --git a/deploy/cicd/package/systemd/osctrl.sysusers b/deploy/cicd/package/systemd/osctrl.sysusers
+new file mode 100644
+index 00000000..13459b2b
+--- /dev/null
++++ b/deploy/cicd/package/systemd/osctrl.sysusers
+@@ -0,0 +1,3 @@
++# The account the osctrl services run as, installed as
++# /usr/lib/sysusers.d/<package>.conf by osctrl-tls, osctrl-api and osctrl.
++u osctrl - "osctrl" /opt/osctrl
+diff --git a/deploy/cicd/package/systemd/osctrl.tmpfiles b/deploy/cicd/package/systemd/osctrl.tmpfiles
+new file mode 100644
+index 00000000..1d12a0bb
+--- /dev/null
++++ b/deploy/cicd/package/systemd/osctrl.tmpfiles
+@@ -0,0 +1,4 @@
++# osctrl-web (nginx, run as osctrl) reads its config as group osctrl. DEB also
++# ships the group; nfpm's Arch Linux packages ship every file as root:root.
++d /opt/osctrl/config 0750 root osctrl -
++z /opt/osctrl/config/osctrl-web.conf 0640 root osctrl -
+-- 
+2.56.1
+

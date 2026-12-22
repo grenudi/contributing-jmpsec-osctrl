@@ -1,0 +1,12 @@
+same     deb-osctrl (control, scripts: conffiles control postinst postrm preinst prerm , files)
+same     deb-osctrl-api (control, scripts: conffiles control postinst postrm preinst prerm , files)
+same     deb-osctrl-cli (control, scripts: control , files)
+same     deb-osctrl-frontend (control, scripts: control , files)
+same     deb-osctrl-mcp (control, scripts: control , files)
+same     deb-osctrl-tls (control, scripts: conffiles control postinst postrm preinst prerm , files)
+same     rpm-osctrl-api (scripts: 4, files)
+same     rpm-osctrl-cli (scripts: 0, files)
+same     rpm-osctrl-frontend (scripts: 0, files)
+same     rpm-osctrl-mcp (scripts: 0, files)
+same     rpm-osctrl-tls (scripts: 4, files)
+DEB+RPM packages: 11 same as main, 0 differ

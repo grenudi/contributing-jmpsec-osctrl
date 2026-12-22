@@ -1,0 +1,32 @@
+== install
+    pacman: :: Proceed with installation? [Y/n] 
+    pacman: :: Processing package changes...
+    pacman: :: Running post-transaction hooks...
+    rc=0
+    account: osctrl:/opt/osctrl:/usr/sbin/nologin group: osctrl
+    folder:  root:osctrl 750
+    tls.yml: root:osctrl 640
+    tls.yml.example: root:osctrl 640
+    api.yml: root:osctrl 640
+    api.yml.example: root:osctrl 640
+    osctrl-web.conf: root:osctrl 640
+== reinstall (pacman runs it as an upgrade)
+    pacman: warning: osctrl-api-0.7.2-1 is up to date -- reinstalling
+    pacman: warning: osctrl-cli-0.7.2-1 is up to date -- reinstalling
+    pacman: warning: osctrl-frontend-0.7.2-1 is up to date -- reinstalling
+    pacman: warning: osctrl-tls-0.7.2-1 is up to date -- reinstalling
+    pacman: warning: osctrl-0.7.2-1 is up to date -- reinstalling
+    pacman: :: Proceed with installation? [Y/n] 
+    pacman: :: Processing package changes...
+    pacman: :: Running post-transaction hooks...
+    rc=0
+    account: osctrl:/opt/osctrl:/usr/sbin/nologin group: osctrl
+    folder:  root:osctrl 750
+    tls.yml: root:osctrl 640
+    tls.yml.example: root:osctrl 640
+    api.yml: root:osctrl 640
+    api.yml.example: root:osctrl 640
+    osctrl-web.conf: root:osctrl 640
+== remove
+    rc=0
+    units left: 0

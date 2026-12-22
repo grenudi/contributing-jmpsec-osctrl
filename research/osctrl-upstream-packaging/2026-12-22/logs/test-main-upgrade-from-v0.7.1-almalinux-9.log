@@ -1,0 +1,32 @@
+
+  ok  AlmaLinux 9.9 (Chartreuse Bobcat), RPM version 4.16.1.3, systemd 252 (252-79.el9_9.1.alma.1)
+  ok  v0.7.1 installed: osctrl-tls-0.7.1-1.x86_64
+  ok  v0.7.1's osctrl-tls and osctrl-api running
+  ok  upgraded to osctrl-tls-0.7.2~SNAPSHOT_dbd3c6bc-1.x86_64
+  ok  account, group, folder, config owners and running services the same after the upgrade (same MainPIDs)
+    account osctrl:x:997:997::/opt/osctrl:/sbin/nologin | group osctrl:x:997:
+    folder root:osctrl 750
+    tls.yml root:osctrl 640
+    tls.yml.example root:osctrl 640
+    api.yml root:osctrl 640
+    api.yml.example root:osctrl 640
+    osctrl-tls enabled active pid=348
+    osctrl-api enabled active pid=349
+  ok  restarted on the new binaries: both active
+  NO  osctrl-api does not answer
+Dec 22 01:15:26 479b7aef6d2c osctrl-api[495]: {"level":"info","time":"2026-12-22T01:15:26Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:387","message":"Backend NOT ready! Retrying in 10 
+Dec 22 01:15:26 479b7aef6d2c osctrl-api[495]: {"level":"info","time":"2026-12-22T01:15:26Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:300","message":"osctrl-api (0.7.2-SNAPSHOT-dbd3c6b
+Dec 22 01:15:36 479b7aef6d2c osctrl-api[495]: 
+Dec 22 01:15:36 479b7aef6d2c osctrl-api[495]: 2026/12/22 01:15:36 /home/mll/build/osctrl-upstream/pkg/backend/backend.go:115
+Dec 22 01:15:36 479b7aef6d2c osctrl-api[495]: [error] failed to initialize database, got error failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): server error: FATAL: Id
+Dec 22 01:15:36 479b7aef6d2c osctrl-api[495]: {"level":"error","error":"failed to get DB - failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): server error: FATAL: Ident 
+Dec 22 01:15:36 479b7aef6d2c osctrl-api[495]: {"level":"info","time":"2026-12-22T01:15:36Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:387","message":"Backend NOT ready! Retrying in 10 
+Dec 22 01:15:46 479b7aef6d2c osctrl-api[495]: 
+Dec 22 01:15:46 479b7aef6d2c osctrl-api[495]: 2026/12/22 01:15:46 /home/mll/build/osctrl-upstream/pkg/backend/backend.go:115
+Dec 22 01:15:46 479b7aef6d2c osctrl-api[495]: [error] failed to initialize database, got error failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): server error: FATAL: Id
+Dec 22 01:15:46 479b7aef6d2c osctrl-api[495]: {"level":"error","error":"failed to get DB - failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): server error: FATAL: Ident 
+Dec 22 01:15:46 479b7aef6d2c osctrl-api[495]: {"level":"info","time":"2026-12-22T01:15:46Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:387","message":"Backend NOT ready! Retrying in 10 
+  ok  removed
+  ok  no units left
+  ok  the shared osctrl account is kept
+fails=1

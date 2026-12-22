@@ -1,0 +1,25 @@
+  ok  osquery 5.23.1 installed
+  ok  his packages installed: osctrl 0.7.1-1 osctrl-tls 0.7.1-1 
+warning: directory permissions differ on /opt/osctrl/config/
+warning: directory permissions differ on /opt/osctrl/config/
+warning: directory permissions differ on /opt/osctrl/config/
+  ok  config owners: root:osctrl 640 root:osctrl 640 
+    osctrl-initdb    inactive/success
+    osctrl-db        active/success
+    osctrl-keys      active/success
+    osctrl-migrate   active/success
+    osctrl-env       active/success
+    osctrl-enroll    active/success
+    osctrl-tls       active/success
+    osctrl-api       active/success
+    osctrl-web       active/success
+    osctrl-osqueryd  active/success
+  ok  node a71aab1a3853 enrolled
+  ok  query started
+  ok  query answered after 54 s
+  ok  environment's stored certificate is the one served
+   --health-enabled                                    Enable the health/system-status subsystem: component health, service heartbeats and runtime stats in the SPA. Disabled by default; when enabled osctrl-tls writes a heartbeat row every 60s and osctrl-api serves /api/v1/health/status. Requires a service restart to change. [$SERVICE_HEALTH_ENABLED]
+   --version-check                                     Check stats.osctrl.net at startup (and for the health page) for the suggested osctrl release. Set to false on hosts without outbound internet access. [$SERVICE_VERSION_CHECK]
+  ok  off: nothing of osctrl running
+  ok  removed
+api.yml.pacsave osctrl.crt osctrl.key <- left in /opt/osctrl/config

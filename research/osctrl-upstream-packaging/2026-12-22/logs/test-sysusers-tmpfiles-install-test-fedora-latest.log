@@ -1,0 +1,105 @@
+
+[1/3] Verify package files              100% |   1.0 KiB/s |   1.0   B |  00m00s
+[2/3] Prepare transaction               100% |  24.0   B/s |   1.0   B |  00m00s
+[3/3] Installing procps-ng-0:4.0.6-2.fc 100% |   4.9 MiB/s |   1.1 MiB |  00m00s
+  ok  Fedora Linux 45 (Container Image) amd64, osquery none
+[ 1/30] Verify package files            100% | 101.0   B/s |  28.0   B |  00m00s
+[ 2/30] Prepare transaction             100% | 424.0   B/s |  28.0   B |  00m00s
+>>> Running sysusers scriptlet: nginx-filesystem-2:1.30.9-2.fc45.noarch
+>>> Finished sysusers scriptlet: nginx-filesystem-2:1.30.9-2.fc45.noarch
+>>> Scriptlet output:
+>>> Creating group 'nginx' with GID 995.
+>>> Creating user 'nginx' (Nginx web server) with UID 995 and GID 995.
+>>> 
+[ 3/30] Installing nginx-filesystem-2:1 100% | 485.7 KiB/s |   1.5 KiB |  00m00s
+[ 4/30] Installing rdma-core-common-0:6 100% |  11.3 MiB/s |  23.2 KiB |  00m00s
+[ 5/30] Installing libnl3-0:3.12.0-4.fc 100% |  12.2 MiB/s |   1.1 MiB |  00m00s
+>>> Running sysusers scriptlet: libibverbs-0:64.0-3.fc45.x86_64
+>>> Finished sysusers scriptlet: libibverbs-0:64.0-3.fc45.x86_64
+>>> Scriptlet output:
+>>> Creating group 'rdma' with GID 994.
+>>> 
+[ 6/30] Installing libibverbs-0:64.0-3. 100% |  77.1 MiB/s |   1.3 MiB |  00m00s
+[ 7/30] Installing libicu-0:78.3-9.fc45 100% | 386.2 MiB/s |  37.8 MiB |  00m00s
+[ 8/30] Installing postgresql-private-l 100% |  74.4 MiB/s | 380.8 KiB |  00m00s
+[ 9/30] Installing postgresql-0:18.3-12 100% | 239.7 MiB/s |   8.4 MiB |  00m00s
+[10/30] Installing librdmacm-0:64.0-3.f 100% |  40.0 MiB/s | 164.0 KiB |  00m00s
+[11/30] Installing nginx-mimetypes-0:2. 100% |  23.2 MiB/s |  47.4 KiB |  00m00s
+[12/30] Installing fonts-filesystem-1:5 100% |  35.0 KiB/s | 788.0   B |  00m00s
+>>> Running sysusers scriptlet: valkey-0:9.1.5-1.fc45.x86_64
+>>> Finished sysusers scriptlet: valkey-0:9.1.5-1.fc45.x86_64
+>>> Scriptlet output:
+>>> Creating group 'valkey' with GID 993.
+>>> Creating user 'valkey' (Valkey Database Server) with UID 993 and GID 993.
+>>> 
+[13/30] Installing valkey-0:9.1.5-1.fc4 100% | 116.5 MiB/s |   6.6 MiB |  00m00s
+[14/30] Installing liblastlog2-0:2.42.4 100% |   2.2 MiB/s |  39.7 KiB |  00m00s
+[15/30] Installing util-linux-0:2.42.4- 100% |  40.0 MiB/s |   3.8 MiB |  00m00s
+>>> Running %post scriptlet: util-linux-0:2.42.4-1.fc45.x86_64
+>>> Finished %post scriptlet: util-linux-0:2.42.4-1.fc45.x86_64
+>>> Scriptlet output:
+>>> Created symlink '/etc/systemd/system/timers.target.wants/fstrim.timer' → '/usr/lib/systemd/system/fstrim.timer'.
+>>> 
+[16/30] Installing fedora-logos-httpd-0 100% |   4.2 MiB/s |  13.1 KiB |  00m00s
+[17/30] Installing libunwind-0:1.8.3-4. 100% |  39.3 MiB/s | 201.3 KiB |  00m00s
+[18/30] Installing gperftools-libs-0:2. 100% | 127.5 MiB/s |   1.3 MiB |  00m00s
+[19/30] Installing nginx-core-2:1.30.9- 100% |  65.6 MiB/s |   2.0 MiB |  00m00s
+[20/30] Installing nginx-2:1.30.9-2.fc4 100% |   3.6 MiB/s | 130.4 KiB |  00m00s
+[21/30] Installing osctrl-frontend-0:0. 100% | 242.7 MiB/s |  27.2 MiB |  00m00s
+>>> Running sysusers scriptlet: postgresql-server-0:18.3-12.fc45.x86_64
+>>> Finished sysusers scriptlet: postgresql-server-0:18.3-12.fc45.x86_64
+>>> Scriptlet output:
+>>> Creating group 'postgres' with GID 26.
+>>> Creating user 'postgres' (PostgreSQL Server) with UID 26 and GID 26.
+>>> 
+[22/30] Installing postgresql-server-0: 100% | 300.4 MiB/s |  32.1 MiB |  00m00s
+[23/30] Installing valkey-rdma-0:9.1.5- 100% |  28.9 MiB/s |  88.9 KiB |  00m00s
+[24/30] Installing julietaula-montserra 100% | 347.7 MiB/s |   5.6 MiB |  00m00s
+[25/30] Installing icu-tzdata-0:2026f-1 100% | 117.2 MiB/s |   1.2 MiB |  00m00s
+[26/30] Installing logrotate-0:3.22.0-6 100% |   2.5 MiB/s | 155.5 KiB |  00m00s
+>>> Running %post scriptlet: logrotate-0:3.22.0-6.fc45.x86_64
+>>> Finished %post scriptlet: logrotate-0:3.22.0-6.fc45.x86_64
+>>> Scriptlet output:
+>>> Created symlink '/etc/systemd/system/timers.target.wants/logrotate.timer' → '/usr/lib/systemd/system/logrotate.timer'.
+>>> 
+[27/30] Installing osctrl-tls-0:0.7.2~S 100% | 202.9 MiB/s |  57.0 MiB |  00m00s
+[28/30] Installing osctrl-mcp-0:0.7.2~S 100% | 388.8 MiB/s |  28.4 MiB |  00m00s
+[29/30] Installing osctrl-cli-0:0.7.2~S 100% | 418.1 MiB/s |  58.5 MiB |  00m00s
+[30/30] Installing osctrl-api-0:0.7.2~S 100% |  74.3 MiB/s |  72.3 MiB |  00m01s
+Warning: skipped OpenPGP checks for 5 packages from repository: @commandline
+  ok  installed 0.7.2~SNAPSHOT_e72ab870-1, nothing started
+[ 1/27] Prepare transaction             100% | 838.0   B/s |  26.0   B |  00m00s
+[ 2/27] Removing osctrl-frontend-0:0.7. 100% |   5.2 KiB/s | 204.0   B |  00m00s
+[ 3/27] Removing nginx-2:1.30.9-2.fc45. 100% | 703.0   B/s |  19.0   B |  00m00s
+[ 4/27] Removing julietaula-montserrat- 100% |   9.4 KiB/s |  29.0   B |  00m00s
+[ 5/27] Removing icu-tzdata-0:2026f-1.f 100% |  10.7 KiB/s |  22.0   B |  00m00s
+[ 6/27] Removing fonts-filesystem-1:5.0 100% |   4.9 KiB/s |   5.0   B |  00m00s
+[ 7/27] Removing fedora-logos-httpd-0:4 100% |  35.0   B/s |   6.0   B |  00m00s
+[ 8/27] Removing osctrl-tls-0:0.7.2~SNA 100% |  44.0   B/s |   7.0   B |  00m00s
+[ 9/27] Removing osctrl-mcp-0:0.7.2~SNA 100% |   1.0 KiB/s |   2.0   B |  00m00s
+[10/27] Removing osctrl-cli-0:0.7.2~SNA 100% |  12.0   B/s |   2.0   B |  00m00s
+[11/27] Removing osctrl-api-0:0.7.2~SNA 100% | 134.0   B/s |  21.0   B |  00m00s
+[12/27] Removing valkey-rdma-0:9.1.5-1. 100% |   2.4 KiB/s |   5.0   B |  00m00s
+[13/27] Removing librdmacm-0:64.0-3.fc4 100% |   4.2 KiB/s |  13.0   B |  00m00s
+[14/27] Removing libibverbs-0:64.0-3.fc 100% |   3.8 KiB/s |  93.0   B |  00m00s
+[15/27] Removing nginx-core-2:1.30.9-2. 100% | 584.0   B/s |  31.0   B |  00m00s
+[16/27] Removing postgresql-server-0:18 100% |  10.5 KiB/s | 410.0   B |  00m00s
+[17/27] Removing nginx-mimetypes-0:2.1. 100% |   2.4 KiB/s |   5.0   B |  00m00s
+[18/27] Removing nginx-filesystem-2:1.3 100% |   2.2 KiB/s |   9.0   B |  00m00s
+[19/27] Removing rdma-core-common-0:64. 100% | 470.0   B/s |   8.0   B |  00m00s
+[20/27] Removing postgresql-0:18.3-12.f 100% |  11.4 KiB/s | 328.0   B |  00m00s
+[21/27] Removing gperftools-libs-0:2.18 100% |   6.6 KiB/s |  27.0   B |  00m00s
+[22/27] Removing libunwind-0:1.8.3-4.fc 100% |   7.2 KiB/s |  22.0   B |  00m00s
+[23/27] Removing postgresql-private-lib 100% |   1.6 KiB/s |   5.0   B |  00m00s
+[24/27] Removing libicu-0:78.3-9.fc45.x 100% |   5.7 KiB/s |  29.0   B |  00m00s
+[25/27] Removing libnl3-0:3.12.0-4.fc45 100% | 727.0   B/s |  32.0   B |  00m00s
+[26/27] Removing valkey-0:9.1.5-1.fc45. 100% | 706.0   B/s |  41.0   B |  00m00s
+>>> Running %preun scriptlet: logrotate-0:3.22.0-6.fc45.x86_64
+>>> Finished %preun scriptlet: logrotate-0:3.22.0-6.fc45.x86_64
+>>> Scriptlet output:
+>>> Removed '/etc/systemd/system/timers.target.wants/logrotate.timer'.
+>>> 
+[27/27] Removing logrotate-0:3.22.0-6.f 100% |  52.0   B/s |  19.0   B |  00m00s
+  ok  removed: no units
+PASS
+rc=0

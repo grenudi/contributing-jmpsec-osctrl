@@ -1,0 +1,32 @@
+
+  ok  Debian GNU/Linux 13 (trixie), Debian 'dpkg' package management program version 1.22.22 (amd64)., systemd 257 (257.13-1~deb13u1)
+  ok  v0.7.1 installed: 0.7.1
+  ok  v0.7.1's osctrl-tls and osctrl-api running
+  ok  upgraded to 0.7.2~SNAPSHOT-e72ab870
+  ok  account, group, folder, config owners and running services the same after the upgrade (same MainPIDs)
+    account osctrl:x:999:996::/opt/osctrl:/usr/sbin/nologin | group osctrl:x:996:
+    folder root:osctrl 750
+    tls.yml root:osctrl 640
+    tls.yml.example root:osctrl 640
+    api.yml root:osctrl 640
+    api.yml.example root:osctrl 640
+    osctrl-tls enabled active pid=6899
+    osctrl-api enabled active pid=6898
+  ok  restarted on the new binaries: both active
+  NO  osctrl-api does not answer
+Dec 22 01:06:48 f86cc27ca855 osctrl-api[7126]: {"level":"info","time":"2026-12-22T01:06:48Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:387","message":"Backend NOT ready! Retrying in 10
+Dec 22 01:06:48 f86cc27ca855 osctrl-api[7126]: {"level":"info","time":"2026-12-22T01:06:48Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:300","message":"osctrl-api (0.7.2-SNAPSHOT-e72ab8
+Dec 22 01:06:58 f86cc27ca855 osctrl-api[7126]: 
+Dec 22 01:06:58 f86cc27ca855 osctrl-api[7126]: 2026/12/22 01:06:58 /home/mll/build/osctrl-upstream/pkg/backend/backend.go:115
+Dec 22 01:06:58 f86cc27ca855 osctrl-api[7126]: [error] failed to initialize database, got error failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): failed SASL auth: FATA
+Dec 22 01:06:58 f86cc27ca855 osctrl-api[7126]: {"level":"error","error":"failed to get DB - failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): failed SASL auth: FATAL: p
+Dec 22 01:06:58 f86cc27ca855 osctrl-api[7126]: {"level":"info","time":"2026-12-22T01:06:58Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:387","message":"Backend NOT ready! Retrying in 10
+Dec 22 01:07:08 f86cc27ca855 osctrl-api[7126]: 
+Dec 22 01:07:08 f86cc27ca855 osctrl-api[7126]: 2026/12/22 01:07:08 /home/mll/build/osctrl-upstream/pkg/backend/backend.go:115
+Dec 22 01:07:08 f86cc27ca855 osctrl-api[7126]: [error] failed to initialize database, got error failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): failed SASL auth: FATA
+Dec 22 01:07:08 f86cc27ca855 osctrl-api[7126]: {"level":"error","error":"failed to get DB - failed to connect to `user=postgres database=osctrl`: 127.0.0.1:5432 (127.0.0.1): failed SASL auth: FATAL: p
+Dec 22 01:07:08 f86cc27ca855 osctrl-api[7126]: {"level":"info","time":"2026-12-22T01:07:08Z","caller":"/home/mll/build/osctrl-upstream/cmd/api/main.go:387","message":"Backend NOT ready! Retrying in 10
+  ok  removed
+  ok  no units left
+  ok  the shared osctrl account is kept
+fails=1

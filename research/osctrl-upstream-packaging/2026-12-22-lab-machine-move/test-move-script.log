@@ -1,0 +1,83 @@
+  ok  base ready
+  ok  osctrl-arch 0.7.1-2 and osquery installed; osctrl in: osctrl/0.7.1-2 grenudi/0.7.1-2 
+  ok  osctrl-arch: node enrolled
+  ok  admin user, as on the lab machine
+--- dry run
+  ok  dry run exit 0
+  installed: osctrl 0.7.1-2
+  osctrl in other repositories: osctrl/0.7.1-2 grenudi/0.7.1-2 
+  page shows 65BCBECF245E32211E85E34963F8630C70B589C1; the key is 65BCBECF245E32211E85E34963F8630C70B589C1; expected 65BCBECF245E32211E85E34963F8630C70B589C1
+--- move now
+  ok  move now exit 0
+  ok    osctrl-arch 0.7.1-2 installed
+  ok    rollback package in the cache
+  ok    one 'Server = https://grenudi.github.io/osctrl-arch/arch/$arch' under [osctrl]
+  ok    his key downloaded
+  ok    the page shows 65BCBECF245E32211E85E34963F8630C70B589C1
+  ok    the key's fingerprint is 65BCBECF245E32211E85E34963F8630C70B589C1
+  ok    kept: api.env jwt.env nginx.conf osctrl.asc osctrl.crt osctrl.key pacman.conf setup.env tls.env 
+  ok    pg_dump osctrl: 216790 bytes
+  ok    served certificate is /etc/osctrl/tls/osctrl.crt: E2:7F:C7:CC:05:FC:09:0B
+  ok    1 node(s), users|environments 1|1
+  ok    osctrl-tls, -api, -web, -osqueryd stopped
+  ok    removed; 1 node(s) still in the database
+  ok    one line changed: [osctrl] Server = https://packages.osctrl.net/arch/$arch SigLevel = Required 
+  ok    added and locally signed
+  ok    osctrl 0.7.2-1 osctrl-tls 0.7.2-1 osctrl-api 0.7.2-1 osctrl-cli 0.7.2-1 osctrl-frontend 0.7.2-1 
+  pacman said: warning: directory permissions differ on /opt/osctrl/config/
+  pacman said: warning: directory permissions differ on /opt/osctrl/config/
+  pacman said: warning: directory permissions differ on /opt/osctrl/config/
+  pacman said: warning: directory permissions differ on /opt/osctrl/config/
+  ok    tls.yml: ' console: true'
+  ok    tls.yml: ' fileExplorer: true'
+  ok    tls.yml: ' host: localhost:8443'
+  ok    api.yml: ' console: true'
+  ok    api.yml: ' fileExplorer: true'
+  ok    api.yml: ' host: localhost:8444'
+  ok    api.yml: ' mfaRPID: "localhost"'
+  ok    api.yml: ' mfaOrigins: "https://localhost:8444"'
+  ok    /opt/osctrl/config/osctrl.crt is the certificate served before
+  ok    osctrl-tls osctrl-api osctrl-web osctrl-osqueryd active
+  ok    osctrl-env skipped: the environment exists
+--- check
+  ok  check exit 0
+  ok    osctrl 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl 0.7.2-1
+  ok    osctrl-tls 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-tls 0.7.2-1
+  ok    osctrl-api 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-api 0.7.2-1
+  ok    osctrl-cli 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-cli 0.7.2-1
+  ok    osctrl-frontend 0.7.2-1, packager 'Unknown Packager', from osctrl/osctrl-frontend 0.7.2-1
+  ok    [osctrl] is Server = https://packages.osctrl.net/arch/$arch
+  pacman warned: warning: directory permissions differ on /opt/osctrl/config/ 
+  /opt/osctrl/config is 750 root:osctrl
+  ok    osctrl.target active
+  ok    osctrl-tls active
+  ok    osctrl-api active
+  ok    osctrl-web active
+  ok    osctrl-osqueryd active
+  ok    served on 8443: the same as before the move (E2:7F:C7:CC:05:FC:09:0B)
+  ok    environment local hands out the served certificate
+  ok    osqueryd's flags trust that certificate (/opt/osctrl/config/osctrl.crt)
+  ok    the same node(s), same id, uuid, node key and enrollment time: 1|50BA7361-3CB8-A869-97B6-1831BF2B3DFB 
+  ok    node 50BA7361-3CB8-A869-97B6-1831BF2B3DFB checks in after the move
+  ok    users and environments as before: 1|1
+  ok    web UI answers on https://127.0.0.1:8444
+  ok    the API logs in an admin (temporary user movecheck1797953987)
+  ok    the API lists nodes with that login
+  ok    temporary user movecheck1797953987 removed
+  ok    a live query answered after 58 s
+  ok    no error, failure, panic or warning lines since Tue 2026-12-22 15:37:47 UTC
+== counted: 23 of 23 passed
+--- rollback now
+  ok  rollback now exit 0
+  ok    stopped
+  ok    removed: osctrl osctrl-tls osctrl-api osctrl-cli osctrl-frontend
+  ok    /etc/pacman.conf restored
+  ok    osctrl 0.7.1-2
+  ok    restored in /etc/osctrl
+  ok    restored: the same node(s)
+  ok    active
+  ok    serving the same certificate
+--- after the rollback
+  ok  osctrl-arch 0.7.1-2 back; [osctrl] Server = https://grenudi.github.io/osctrl-arch/arch/$arch
+  ok  the same node
+  ok  node checks in with osctrl-arch again

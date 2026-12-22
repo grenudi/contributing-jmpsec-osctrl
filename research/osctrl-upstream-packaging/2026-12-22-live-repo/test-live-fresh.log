@@ -1,0 +1,31 @@
+  ok  sudo, gnupg
+  ok  key downloaded
+  ok  the key's fingerprint is the one the page shows: 65BCBECF245E32211E85E34963F8630C70B589C1
+  ok  key added and locally signed
+  ok  pacman -Syu osctrl: osctrl 0.7.2-1 osctrl-tls 0.7.2-1 osctrl-api 0.7.2-1 osctrl-cli 0.7.2-1 osctrl-frontend 0.7.2-1 
+    pacman: warning: directory permissions differ on /opt/osctrl/config/
+    pacman: warning: directory permissions differ on /opt/osctrl/config/
+    pacman: warning: directory permissions differ on /opt/osctrl/config/
+    pacman: warning: directory permissions differ on /opt/osctrl/config/
+  ok  pacman -S osctrl osquery: osquery 5.23.1-2
+    Repository      : osctrl
+    Version         : 0.7.2-1
+  ok  config owners: root:osctrl 750 root:osctrl 640 root:osctrl 640 
+    osctrl-initdb    inactive/success
+    osctrl-db        active/success
+    osctrl-keys      active/success
+    osctrl-migrate   active/success
+    osctrl-env       active/success
+    osctrl-enroll    active/success
+    osctrl-tls       active/success
+    osctrl-api       active/success
+    osctrl-web       active/success
+    osctrl-osqueryd  active/success
+  ok  node b8b680ab700c enrolled
+  ok  query started
+  ok  query answered after 55 s
+  ok  environment's stored certificate is the one served
+  ok  the UI at https://127.0.0.1:8444 logs in an admin
+  ok  off: nothing of osctrl running
+  ok  removed
+    left in /opt/osctrl/config: api.yml.pacsave osctrl.crt osctrl.key 

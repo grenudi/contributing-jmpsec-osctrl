@@ -1,4 +1,4 @@
-From c3b78e137c6059f4c706312db07fc978fee9d3e2 Mon Sep 17 00:00:00 2001
+From 6ce83cf6f77b36985155ac345ba7a6fae155ad3a Mon Sep 17 00:00:00 2001
 From: "agent.8c2529" <idunerg+agent.8c2529@gmail.com>
 Date: Tue, 22 Dec 2026 00:52:11 +0100
 Subject: [PATCH] Document the osctrl package on one machine and moving onto it
@@ -14,17 +14,17 @@ from deploy/provision.sh, for one, the served certificate then differs from
 the stored one, which enroll scripts for other nodes carry. Copying the old
 key and certificate first keeps them the same.
 
+The fingerprint is the one https://packages.osctrl.net/arch/ shows,
+65BCBECF245E32211E85E34963F8630C70B589C1, and the key it serves has it.
+
 Tested by running the README's commands as written, in archlinux:latest
-containers with systemd, on goreleaser snapshot packages of main (the
-repository is not live yet): on one machine, the UI answered at
+containers with systemd, against the live repository (v0.7.2-1): on one
+machine, `pacman -S osctrl osquery` came from it, the UI answered at
 https://127.0.0.1:8444, the admin user logged in and the machine's own
 osqueryd enrolled; for a move over an environment made as
 deploy/provision.sh makes it, osctrl-env skipped the existing environment
 and, with the two `install` lines run first, the certificate served on
 :8443 was the one stored in the environment. Without them the two differ.
-
-<FINGERPRINT> is a placeholder: the Arch Linux key is not published yet, and
-its fingerprint (the APT key's) has to be filled in from it.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -32,7 +32,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 22 insertions(+), 2 deletions(-)
 
 diff --git a/README.md b/README.md
-index 0fcf4136..3a62d685 100644
+index 0fcf4136..d753ac3c 100644
 --- a/README.md
 +++ b/README.md
 @@ -265,12 +265,12 @@ sudo apt-get update
@@ -40,13 +40,13 @@ index 0fcf4136..3a62d685 100644
  ```
  
 -On Arch Linux (x86_64 and aarch64), the signed pacman repository has the latest release, so `pacman -Syu` keeps it current. Check the key fingerprint against [packages.osctrl.net/arch](https://packages.osctrl.net/arch/):
-+On Arch Linux (x86_64 and aarch64), the signed pacman repository has the latest release, so `pacman -Syu` keeps it current. Its key's fingerprint is `<FINGERPRINT>`; check it against [packages.osctrl.net/arch](https://packages.osctrl.net/arch/) too, so it is confirmed from two places:
++On Arch Linux (x86_64 and aarch64), the signed pacman repository has the latest release, so `pacman -Syu` keeps it current. Its key's fingerprint is `65BCBECF245E32211E85E34963F8630C70B589C1`; check it against [packages.osctrl.net/arch](https://packages.osctrl.net/arch/) too, so it is confirmed from two places:
  
  ```bash
  curl -fsSL -o /tmp/osctrl.asc https://packages.osctrl.net/arch/osctrl.asc
  sudo pacman-key --add /tmp/osctrl.asc
 -sudo pacman-key --lsign-key <fingerprint>
-+sudo pacman-key --lsign-key <FINGERPRINT>
++sudo pacman-key --lsign-key 65BCBECF245E32211E85E34963F8630C70B589C1
  printf '[osctrl]\nSigLevel = Required\nServer = https://packages.osctrl.net/arch/$arch\n' | sudo tee -a /etc/pacman.conf
  sudo pacman -Syu osctrl-tls osctrl-api osctrl-cli osctrl-frontend
  ```

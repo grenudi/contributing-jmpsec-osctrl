@@ -1,0 +1,12 @@
+  ok  README: the key locally signed by the fingerprint it gives
+  ok  README: pacman -S osctrl osquery (0.7.2-1, from osctrl)
+  ok  database made and migrated (osctrl-initdb, -db, -migrate only)
+  ok  environment local added with its certificate in /etc/nginx/certs, as provision.sh does
+  ok  README: the two install lines
+  ok  README: systemctl enable --now osctrl.target
+  ok  README: the UI answers at https://127.0.0.1:8444
+  ok  README: the admin user command
+  ok  logged in through the UI's /api/ as admin
+  ok  this machine's osqueryd enrolled after 0 s
+  ok  osctrl-env skipped: environment already there
+  ok  stored certificate is the one served (1E:D8:3E:EF:7F:43:51)
